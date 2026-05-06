@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- DEV-ONLY preview. Hardcoded mock of the flagged state for screenshot iteration.
+     Mirrors the DOM that popup.js renders, wrapped in .lh-panel-standalone so the
+     panel chrome (radius/shadow/position) is visible. Not loaded by the extension. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    /* Override popup.css's body styles for standalone preview — body becomes
+       a faux "webpage" background so the panel's drop shadow is visible. */
+    html, body {
+      width: auto;
+      padding: 0;
+      background: #DCDCDC;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div class="lh-panel-standalone">
+    <header class="app-header">
+      <span class="wordmark">blueprint</span>
+      <button id="btn-dismiss" class="icon-btn icon-btn-close" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="app-body">
+      <section class="hero-card">
+        <div class="hero-top">
+          <div class="hero-thumb" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+              <path d="M3 5h2.2l2.4 11.1a2 2 0 002 1.6h7.7a2 2 0 002-1.6L20 9H6.2" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="9.5" cy="20.2" r="1.3" fill="#1A1A1A"/>
+              <circle cx="17" cy="20.2" r="1.3" fill="#1A1A1A"/>
+            </svg>
+          </div>
+          <div class="hero-info">
+            <div class="overline">CART REVIEW</div>
+            <p class="hero-headline" id="flagged-headline">Cart reviewed. 3 items worth a look.</p>
+          </div>
+        </div>
+
+        <div class="hero-status">
+          <div class="status-row">
+            <span class="status-icon" aria-hidden="true">
+              <svg width="22" height="18" viewBox="0 0 22 18" fill="none">
+                <path d="M2.5 14a8.5 8.5 0 0117 0" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M11 14L15 7" stroke="#E87B1F" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="11" cy="14" r="1.4" fill="#1A1A1A"/>
+              </svg>
+            </span>
+            <span class="status-text">This cart conflicts with <span class="accent-orange">consensus protocol</span></span>
+            <button id="btn-why" class="status-pill" type="button">
+              Why flagged
+              <svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div id="why-section" class="hidden why-block">
+            Flags reflect a consensus longevity protocol distilled from Peter Attia (Outlive), Bryan Johnson (Blueprint), and Valter Longo (Longevity Diet). The 6 categories: high added sugar (&gt;5g/serving), seed/refined vegetable oils, ultra-processed ingredients, artificial preservatives, high sodium (&gt;600mg/serving), and refined grains.
+          </div>
+
+          <p class="hero-caption">Flagged using Attia, Johnson, and Longo consensus. <span class="caption-link">How was this calculated?<svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.4" stroke="currentColor" stroke-width="1.1"/><path d="M6.5 5.5v3.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="6.5" cy="3.9" r="0.6" fill="currentColor"/></svg></span></p>
+        </div>
+      </section>
+
+      <section class="list-section">
+        <div class="list-header">
+          <h2 class="list-title">See what was flagged</h2>
+          <div class="list-tools">
+            <button class="tool-btn" aria-label="grid view" type="button">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="6" height="6" rx="0.8" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="10" y="2" width="6" height="6" rx="0.8" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="2" y="10" width="6" height="6" rx="0.8" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="10" y="10" width="6" height="6" rx="0.8" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+            </button>
+            <button class="tool-btn" aria-label="filter" type="button">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5h6M11 4.5h4.5M2.5 9h2.5M7 9h8.5M2.5 13.5h6M11 13.5h4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <circle cx="9.7" cy="4.5" r="1.7" stroke="currentColor" stroke-width="1.3" fill="#fff"/>
+                <circle cx="5.7" cy="9" r="1.7" stroke="currentColor" stroke-width="1.3" fill="#fff"/>
+                <circle cx="9.7" cy="13.5" r="1.7" stroke="currentColor" stroke-width="1.3" fill="#fff"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <button class="chip" type="button">Sugar</button>
+          <button class="chip" type="button">Seed oils</button>
+          <button class="chip" type="button">Processed</button>
+          <button class="chip" type="button">Preservatives</button>
+          <button class="chip" type="button">Sodium</button>
+          <button class="chip" type="button">Refined grains</button>
+        </div>
+
+        <div id="flag-list">
+          <div class="flag-card">
+            <div class="product-name">Coca-Cola Classic, 12 fl oz cans (12-pack)</div>
+            <div class="flag-block">
+              <span class="category-tag">High sugar</span>
+              <div class="reason">39g added sugar per can</div>
+              <div class="source">Source: USDA</div>
+            </div>
+          </div>
+
+          <div class="flag-card">
+            <div class="product-name">Doritos Nacho Cheese Tortilla Chips, Family Size</div>
+            <div class="flag-block">
+              <span class="category-tag">Seed oils</span>
+              <div class="reason">Sunflower & corn oil base</div>
+              <div class="source">Source: Open Food Facts</div>
+            </div>
+            <div class="flag-block">
+              <span class="category-tag">Ultra-processed</span>
+              <div class="reason">11 additives in ingredient list</div>
+              <div class="source">Source: Open Food Facts</div>
+            </div>
+          </div>
+
+          <div class="flag-card">
+            <div class="product-name">Wonder Bread Classic White, 20 oz loaf</div>
+            <div class="flag-block">
+              <span class="category-tag">Refined grains</span>
+              <div class="reason">Enriched white flour as primary</div>
+              <div class="source">Source: Open Food Facts</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
