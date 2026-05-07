@@ -17,11 +17,12 @@ function createPanel() {
     top: '8px',
     right: '8px',
     width: '400px',
-    height: '768px',
-    maxHeight: 'calc(100vh - 16px)',
+    minHeight: '300px',
+    maxHeight: '85vh',
+    height: '85vh',
     border: 'none',
-    borderRadius: '26px 26px 0 0',
-    boxShadow: '0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08)',
+    borderRadius: '26px',
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05)',
     background: '#F2F2F2',
     zIndex: '2147483647',
     colorScheme: 'light'
@@ -31,7 +32,9 @@ function createPanel() {
   return iframe;
 }
 
-function showPanel() {
+async function showPanel() {
+  const isCart = /\/cart/.test(window.location.pathname);
+  await chrome.storage.local.set({ panelIsCart: isCart });
   const iframe = createPanel();
   iframe.style.display = 'block';
 }

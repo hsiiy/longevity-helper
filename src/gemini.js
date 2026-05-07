@@ -3,10 +3,10 @@
 // in the SAME shape as off-api.js so flagging logic is source-agnostic.
 // API key read from CONFIG.GEMINI_API_KEY (config.js, gitignored). Never hardcoded.
 
-// gemini-2.5-flash-lite is on the free tier on Hsiang's account.
-// gemini-2.0-flash returned RESOURCE_EXHAUSTED with limit:0 (free tier disabled
-// for the GA 2.0-flash model). Lite variants are where Google routes free quota.
-const GEMINI_MODEL = 'gemini-2.5-flash-lite';
+// gemini-3.1-flash-lite-preview — preview-tier model. Google can change quota,
+// pricing, or deprecate at any time. If it starts 404'ing or hitting quota,
+// fall back to 'gemini-2.5-flash-lite' (GA, free tier on this account).
+const GEMINI_MODEL = 'gemini-3.1-flash-lite-preview';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 const GEMINI_SCHEMA = {

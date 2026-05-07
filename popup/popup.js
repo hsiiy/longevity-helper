@@ -1,6 +1,10 @@
 // Popup script — reads chrome.storage.local and renders the appropriate state.
 
-const STATE_IDS = ['state-idle', 'state-loading', 'state-clean', 'state-flagged'];
+const STATE_IDS = ['state-not-cart', 'state-idle', 'state-loading', 'state-clean', 'state-flagged'];
+
+// Skip rescan if a scan finished within this window — Amazon AJAX cart updates
+// take longer than this to land, and rescanning needlessly burns Gemini quota.
+const RESCAN_FRESHNESS_MS = 60_000;
 
 function hideAllStates() {
   for (const id of STATE_IDS) {
@@ -22,6 +26,16 @@ function el(tag, className, text) {
 
 function buildCard(item) {
   const card = el('div', 'flag-card');
+
+  if (item.asin) {
+    const img = document.createElement('img');
+    img.className = 'product-thumb';
+    img.src = `https://images-na.ssl-images-amazon.com/images/P/${item.asin}.01._SX200_.jpg`;
+    img.alt = '';
+    img.addEventListener('error', () => { img.style.display = 'none'; });
+    card.appendChild(img);
+  }
+
   card.appendChild(el('div', 'product-name', item.productName));
 
   for (const flag of item.flags) {
@@ -50,33 +64,39 @@ function setHeadlineCount(n) {
 }
 
 async function render() {
-  const { longevityHelper } = await chrome.storage.local.get('longevityHelper');
+  try {
+    const { longevityHelper } = await chrome.storage.local.get('longevityHelper');
+    console.log('[Popup] render() longevityHelper =', longevityHelper);
 
-  if (!longevityHelper) {
+    if (!longevityHelper) {
+      showState('idle');
+      return;
+    }
+
+    switch (longevityHelper.status) {
+      case 'loading':
+        showState('loading');
+        return;
+      case 'error':
+        showState('idle');
+        return;
+      case 'done':
+        if (!Array.isArray(longevityHelper.flaggedItems) || longevityHelper.flaggedItems.length === 0) {
+          showState('clean');
+        } else {
+          renderFlaggedCards(longevityHelper.flaggedItems);
+          setHeadlineCount(longevityHelper.flaggedItems.length);
+          // Reset why-section to hidden every render
+          document.getElementById('why-section').classList.add('hidden');
+          showState('flagged');
+        }
+        return;
+      default:
+        showState('idle');
+    }
+  } catch (err) {
+    console.error('[Popup] render() failed:', err);
     showState('idle');
-    return;
-  }
-
-  switch (longevityHelper.status) {
-    case 'loading':
-      showState('loading');
-      return;
-    case 'error':
-      showState('idle');
-      return;
-    case 'done':
-      if (longevityHelper.flaggedItems.length === 0) {
-        showState('clean');
-      } else {
-        renderFlaggedCards(longevityHelper.flaggedItems);
-        setHeadlineCount(longevityHelper.flaggedItems.length);
-        // Reset why-section to hidden every render
-        document.getElementById('why-section').classList.add('hidden');
-        showState('flagged');
-      }
-      return;
-    default:
-      showState('idle');
   }
 }
 
@@ -97,22 +117,34 @@ async function requestRescan() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  render();
+  // Safety baseline: show something immediately so the panel is never blank
+  // even if a later async step throws.
+  showState('loading');
 
-  // If a scan isn't already running, kick off a fresh one so the popup
-  // reflects the current cart, not the cart at last page load.
-  const { longevityHelper } = await chrome.storage.local.get('longevityHelper');
-  if (longevityHelper?.status !== 'loading') {
-    requestRescan();
+  try {
+    document.getElementById('btn-dismiss').addEventListener('click', () => { window.close(); });
+    document.getElementById('btn-why').addEventListener('click', () => {
+      document.getElementById('why-section').classList.toggle('hidden');
+    });
+
+    const { panelIsCart } = await chrome.storage.local.get('panelIsCart');
+    if (panelIsCart !== true) {
+      showState('not-cart');
+      return;
+    }
+
+    render();
+
+    const { longevityHelper } = await chrome.storage.local.get('longevityHelper');
+    const isFresh = longevityHelper?.status === 'done'
+      && typeof longevityHelper.scannedAt === 'number'
+      && Date.now() - longevityHelper.scannedAt < RESCAN_FRESHNESS_MS;
+    if (longevityHelper?.status !== 'loading' && !isFresh) {
+      requestRescan();
+    }
+  } catch (err) {
+    console.error('[Popup] DOMContentLoaded failed:', err);
   }
-
-  document.getElementById('btn-why').addEventListener('click', () => {
-    document.getElementById('why-section').classList.toggle('hidden');
-  });
-
-  document.getElementById('btn-dismiss').addEventListener('click', () => {
-    window.close();
-  });
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {

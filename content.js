@@ -79,7 +79,7 @@ async function runPipeline() {
 
     const flaggedItems = enriched
       .filter(e => e.flags.length > 0)
-      .map(e => ({ productName: e.item.name, flags: e.flags }));
+      .map(e => ({ productName: e.item.name, asin: e.item.asin, flags: e.flags }));
 
     await chrome.storage.local.set({
       longevityHelper: {

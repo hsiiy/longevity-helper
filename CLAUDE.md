@@ -83,7 +83,7 @@ Both `src/off-api.js` and `src/gemini.js` normalize their output to the same sha
 
 ### Gemini model
 
-Uses `gemini-2.5-flash-lite` (free tier). `gemini-2.0-flash` is not on the free tier for this account — do not change the model without checking quota.
+Uses `gemini-3.1-flash-lite-preview` (preview tier — quota and pricing can change without notice). Stable fallback: `gemini-2.5-flash-lite` (GA, free tier on this account). `gemini-2.0-flash` is NOT on the free tier for this account — do not switch to it without checking quota at https://ai.dev/rate-limit.
 
 ### Config
 

@@ -8,19 +8,27 @@
     "https://world.openfoodfacts.org/*",
     "https://generativelanguage.googleapis.com/*"
   ],
-  "content_scripts": [{
-    "matches": ["https://www.amazon.com/cart*", "https://www.amazon.com/gp/cart/*", "https://www.amazon.com/cart/*"],
-    "js": [
-      "src/parser.js",
-      "src/off-api.js",
-      "src/gemini.js",
-      "src/flagging.js",
-      "config.js",
-      "content.js",
-      "content-panel.js"
-    ],
-    "run_at": "document_idle"
-  }],
+  "content_scripts": [
+    {
+      "matches": ["https://www.amazon.com/cart*", "https://www.amazon.com/gp/cart/*", "https://www.amazon.com/cart/*"],
+      "js": [
+        "src/parser.js",
+        "src/off-api.js",
+        "src/gemini.js",
+        "src/flagging.js",
+        "config.js",
+        "content.js",
+        "content-panel.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.amazon.com/*"],
+      "exclude_matches": ["https://www.amazon.com/cart*", "https://www.amazon.com/gp/cart/*", "https://www.amazon.com/cart/*"],
+      "js": ["content-panel.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "background": { "service_worker": "background.js" },
   "action": {
     "default_icons": {
