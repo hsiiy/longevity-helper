@@ -48,7 +48,7 @@ ensureOFFUserAgentRule();
 // We message the active cart tab; content-panel.js handles show/hide.
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab?.id || !tab.url) return;
-  if (!/amazon\.com\/(gp\/)?cart/.test(tab.url)) return;
+  if (!/^https:\/\/www\.amazon\.com\//.test(tab.url)) return;
   try {
     await chrome.tabs.sendMessage(tab.id, { type: 'toggle-panel' });
   } catch (err) {

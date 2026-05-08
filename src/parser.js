@@ -105,42 +105,32 @@ function cleanTitle(text) {
 
 function extractTitle(itemEl) {
   // Amazon's cart DOM holds the title in TWO sibling spans inside .a-truncate:
-  //   .a-truncate-full.a-offscreen (full text, hidden for a11y)
-  //   .a-truncate-cut             (visible, possibly truncated with "…")
-  // Target .a-truncate-full first — it's a single leaf span with the complete
-  // un-truncated text, so no duplication and no ellipsis. Looser selectors are
-  // fallbacks if Amazon's DOM varies for some accounts.
+  //   .a-truncate-full (full text, often offscreen for a11y)
+  //   .a-truncate-cut  (visible, possibly truncated with "…")
+  // Either may be empty depending on render phase, so iterate and skip empties.
   const selectors = [
-    'span.a-truncate-full.a-offscreen',
+    'span.a-truncate-full',
     'span.a-truncate-cut',
     '.sc-product-title h3',
+    '.sc-product-title',
     '.sc-product-link span',
     'a[href*="/dp/"] span'
   ];
 
-  let selectedIndex = -1;
-  let el = null;
-
   for (let i = 0; i < selectors.length; i++) {
+    let el;
     try {
       el = itemEl.querySelector(selectors[i]);
-      if (el) {
-        selectedIndex = i;
-        break;
-      }
     } catch (e) {
       continue;
     }
-  }
+    if (!el) continue;
 
-  if (el) {
     const rawText = el.textContent.trim();
-    console.log(`[Parser] Title selector #${selectedIndex} (${selectors[selectedIndex]})`);
-    console.log(`[Parser] Raw DOM element:`, el);
-    console.log(`[Parser] Element outerHTML:`, el.outerHTML);
-    console.log(`[Parser] Raw textContent: "${rawText}"`);
+    if (!rawText) continue;
 
-    if (rawText) return cleanTitle(rawText);
+    console.log(`[Parser] Title selector #${i} (${selectors[i]}): "${rawText.slice(0, 80)}"`);
+    return cleanTitle(rawText);
   }
 
   return null;

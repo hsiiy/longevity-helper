@@ -23,6 +23,43 @@ function logResult(i, item, data, flags) {
   }
 }
 
+const MOCK_FLAGGED_ITEMS = [
+  {
+    productName: 'Wesson Vegetable Oil, Pure 100% Natural, 1 Gallon',
+    asin: 'B000H7HKK6',
+    flags: [{
+      category: 'Seed oils',
+      reason: 'Contains soybean and canola oil — refined seed oils linked to omega-6 imbalance.',
+      source: 'Attia (Outlive); Johnson (Blueprint)'
+    }]
+  },
+  {
+    productName: 'Coca-Cola Soda Soft Drink, 12 fl oz, 12 Pack',
+    asin: 'B00DTLU0NA',
+    flags: [{
+      category: 'High added sugar',
+      reason: 'Contains 39g of added sugar per serving (threshold: 5g)',
+      source: 'Attia (Outlive); Johnson (Blueprint); Longo (Longevity Diet)'
+    }]
+  },
+  {
+    productName: 'Oreo Chocolate Sandwich Cookies, Family Size, 19.1 oz',
+    asin: 'B00ANFTNPM',
+    flags: [
+      {
+        category: 'High added sugar',
+        reason: 'Contains 14g of added sugar per serving (threshold: 5g)',
+        source: 'Attia (Outlive); Johnson (Blueprint); Longo (Longevity Diet)'
+      },
+      {
+        category: 'Ultra-processed ingredients',
+        reason: 'Classified as ultra-processed food (NOVA group 4)',
+        source: 'Longo (Longevity Diet); NOVA framework'
+      }
+    ]
+  }
+];
+
 let pipelineRunning = false;
 
 async function runPipeline() {
@@ -31,6 +68,20 @@ async function runPipeline() {
     return;
   }
   pipelineRunning = true;
+
+  if (MOCK_MODE) {
+    console.log('[Longevity Helper] MOCK_MODE on — injecting mock flagged items.');
+    await chrome.storage.local.set({
+      longevityHelper: {
+        status: 'done',
+        scannedAt: Date.now(),
+        totalScanned: MOCK_FLAGGED_ITEMS.length,
+        flaggedItems: MOCK_FLAGGED_ITEMS
+      }
+    });
+    pipelineRunning = false;
+    return;
+  }
 
   // Mark loading immediately so popup opened mid-analysis shows spinner.
   await chrome.storage.local.set({
@@ -43,7 +94,15 @@ async function runPipeline() {
   });
 
   try {
-    const items = parseCartItems();
+    // Amazon re-renders the cart DOM on its own schedule; a rescan that lands
+    // mid-render returns 0 items even though the cart isn't empty. One retry
+    // after a short delay handles the transient state.
+    let items = parseCartItems();
+    if (items.length === 0) {
+      console.log('[Longevity Helper] First parse returned 0 items, retrying after 500ms...');
+      await new Promise(r => setTimeout(r, 500));
+      items = parseCartItems();
+    }
 
     if (items.length === 0) {
       console.log('[Longevity Helper] No items to analyze.');

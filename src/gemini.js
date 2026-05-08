@@ -3,11 +3,9 @@
 // in the SAME shape as off-api.js so flagging logic is source-agnostic.
 // API key read from CONFIG.GEMINI_API_KEY (config.js, gitignored). Never hardcoded.
 
-// gemini-3.1-flash-lite-preview — preview-tier model. Google can change quota,
-// pricing, or deprecate at any time. If it starts 404'ing or hitting quota,
-// fall back to 'gemini-2.5-flash-lite' (GA, free tier on this account).
 const GEMINI_MODEL = 'gemini-3.1-flash-lite-preview';
-const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_FALLBACK_MODEL = 'gemini-2.5-flash-lite';
+const GEMINI_FALLBACK_MODEL_2 = 'gemini-2.5-flash';
 
 const GEMINI_SCHEMA = {
   type: 'object',
@@ -45,14 +43,15 @@ Return ONLY valid JSON matching the schema. No prose outside the JSON.`;
   };
 }
 
-async function callGemini(body) {
+async function callGemini(body, model = GEMINI_MODEL) {
   const apiKey = (typeof CONFIG !== 'undefined' && CONFIG?.GEMINI_API_KEY) || '';
   if (!apiKey) {
     console.warn('[Gemini] missing API key');
     return null;
   }
 
-  const url = `${GEMINI_ENDPOINT}?key=${apiKey}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const url = `${endpoint}?key=${apiKey}`;
 
   let result;
   try {
@@ -76,6 +75,17 @@ async function callGemini(body) {
     const status = result.status;
     const errStatus = result.error?.error?.status;
     const errMessage = result.error?.error?.message;
+
+    // Fallback chain: 3.1 → 2.5-flash-lite → 2.5-flash
+    if (status === 503 && model === GEMINI_MODEL) {
+      console.log(`[Gemini] ${model} overloaded (${errMessage || 'high demand'}), trying fallback`);
+      return callGemini(body, GEMINI_FALLBACK_MODEL);
+    }
+    if (status === 503 && model === GEMINI_FALLBACK_MODEL) {
+      console.log(`[Gemini] ${model} overloaded (${errMessage || 'high demand'}), trying second fallback`);
+      return callGemini(body, GEMINI_FALLBACK_MODEL_2);
+    }
+
     if (status === 429 || errStatus === 'RESOURCE_EXHAUSTED') {
       console.warn(`[Gemini] quota exceeded — ${errMessage || '(no detail)'}`);
     } else if (status === 400 || errStatus === 'INVALID_ARGUMENT') {
@@ -141,6 +151,82 @@ function normalise(raw, cartItem) {
     novaGroup: typeof raw.nova_group === 'number' ? raw.nova_group : null,
     source: 'gemini_flash'
   };
+}
+
+const ALTERNATIVES_SCHEMA = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: {
+      name:   { type: 'string' },
+      reason: { type: 'string' }
+    },
+    required: ['name', 'reason']
+  }
+};
+
+function buildAlternativesRequestBody(productName, flagCategory) {
+  const promptText = `You recommend healthier grocery alternatives. Given a flagged product and the issue with it, suggest 2-3 specific real products that:
+- Are likely sold on Amazon (real brand names, not generic descriptions)
+- Are in the same product category as the flagged item (e.g. cooking oil → cooking oil, granola bar → granola bar)
+- Avoid the flagged issue
+
+Flagged product: "${productName}"
+Issue: "${flagCategory}"
+
+Return ONLY a JSON array of 2-3 objects, each with:
+- "name": specific product name including brand (e.g. "Primal Kitchen Avocado Oil")
+- "reason": one short sentence on why it's a better choice with respect to the issue
+
+No prose outside the JSON.`;
+
+  return {
+    contents: [{ parts: [{ text: promptText }] }],
+    generationConfig: {
+      response_mime_type: 'application/json',
+      temperature: 0.2,
+      maxOutputTokens: 512,
+      response_schema: ALTERNATIVES_SCHEMA
+    }
+  };
+}
+
+const MOCK_ALTERNATIVES = [
+  { name: 'Primal Kitchen Avocado Oil', reason: 'Pure avocado oil — no seed oils or refined vegetable oils.' },
+  { name: 'Chosen Foods 100% Pure Avocado Oil Spray', reason: 'Single-ingredient avocado oil, clean label.' }
+];
+
+async function fetchAlternatives(productName, flagCategory) {
+  if (!productName) return null;
+
+  if (typeof MOCK_MODE !== 'undefined' && MOCK_MODE) {
+    console.log('[Gemini] MOCK_MODE on — returning mock alternatives.');
+    return MOCK_ALTERNATIVES;
+  }
+
+  const body = buildAlternativesRequestBody(productName, flagCategory || '');
+  const data = await callGemini(body);
+  if (!data) return null;
+
+  const text = extractText(data, productName);
+  if (!text) return null;
+
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch (err) {
+    console.warn(`[Gemini] alternatives JSON parse failed for "${productName}":`, err);
+    return null;
+  }
+
+  if (!Array.isArray(raw)) return null;
+
+  const cleaned = raw
+    .filter(x => x && typeof x.name === 'string' && typeof x.reason === 'string' && x.name.trim() && x.reason.trim())
+    .slice(0, 3)
+    .map(x => ({ name: x.name.trim(), reason: x.reason.trim() }));
+
+  return cleaned.length ? cleaned : null;
 }
 
 async function inferProductData(cartItem) {

@@ -53,9 +53,6 @@ function togglePanel() {
   }
 }
 
-// Auto-show once on first injection so users see the review without clicking.
-showPanel();
-
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'toggle-panel') {
     togglePanel();

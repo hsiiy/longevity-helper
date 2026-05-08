@@ -427,3 +427,112 @@ body {
 .flag-block + .flag-block {
   margin-top: 5px;
 }
+
+/* ------ HEALTHIER ALTERNATIVES ------ */
+.alt-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #E8EEFF;
+  color: #4658B5;
+  border: none;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.alt-btn:hover { background: #DCE5FF; }
+.alt-btn.hidden { display: none; }
+.alt-btn:disabled { opacity: 0.6; cursor: default; }
+
+.alt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.alt-list:empty { margin-top: 0; }
+
+.alt-card {
+  background: #F7F7F7;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.alt-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A1A1A;
+  line-height: 1.3;
+}
+
+.alt-reason {
+  font-size: 12.5px;
+  color: #6E6E6E;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.alt-shop {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1A1A1A;
+  text-decoration: none;
+}
+
+.alt-shop:hover { color: #E87B1F; }
+
+.alt-error {
+  font-size: 12.5px;
+  color: #B0526B;
+  margin-top: 6px;
+}
+
+.alt-error.hidden { display: none; }
+
+/* ------ RESCAN CTA ------ */
+.rescan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ECECEC;
+}
+
+.rescan-stamp {
+  font-size: 12px;
+  color: #8A8A8A;
+}
+
+.rescan-btn {
+  background: #1A1A1A;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rescan-btn:hover { background: #333; }
+
+.rescan-btn-clean {
+  margin-top: 16px;
+}
+
+.rescan-stamp-clean {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #8A8A8A;
+}
