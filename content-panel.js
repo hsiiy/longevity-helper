@@ -33,7 +33,10 @@ function createPanel() {
 }
 
 async function showPanel() {
-  const isCart = /\/cart/.test(window.location.pathname);
+  // /cart/smart-wagon is the post-add-to-cart interstitial — treat it as non-cart
+  // so the popup shows the "Go to Cart" CTA instead of an empty cart UI.
+  const path = window.location.pathname;
+  const isCart = /\/cart/.test(path) && !path.startsWith('/cart/smart-wagon');
   await chrome.storage.local.set({ panelIsCart: isCart });
   const iframe = createPanel();
   iframe.style.display = 'block';

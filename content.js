@@ -62,7 +62,17 @@ const MOCK_FLAGGED_ITEMS = [
 
 let pipelineRunning = false;
 
+// /cart/smart-wagon is the post-add-to-cart interstitial — no real cart DOM,
+// so the pipeline would just write an empty result and clobber a prior scan.
+function isSmartWagon() {
+  return window.location.pathname.startsWith('/cart/smart-wagon');
+}
+
 async function runPipeline() {
+  if (isSmartWagon()) {
+    console.log('[Longevity Helper] On /cart/smart-wagon — skipping pipeline.');
+    return;
+  }
   if (pipelineRunning) {
     console.log('[Longevity Helper] Pipeline already running, skipping rescan request.');
     return;
@@ -138,7 +148,7 @@ async function runPipeline() {
 
     const flaggedItems = enriched
       .filter(e => e.flags.length > 0)
-      .map(e => ({ productName: e.item.name, asin: e.item.asin, flags: e.flags }));
+      .map(e => ({ productName: e.item.name, asin: e.item.asin, imageUrl: e.item.imageUrl, flags: e.flags }));
 
     await chrome.storage.local.set({
       longevityHelper: {

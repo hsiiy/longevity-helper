@@ -27,10 +27,15 @@ function el(tag, className, text) {
 function buildCard(item, cachedAlts) {
   const card = el('div', 'flag-card');
 
-  if (item.asin) {
+  // Prefer the actual <img src> scraped from the cart row; the legacy
+  // /images/P/{ASIN}.01._SX200_.jpg URL only resolves for some ASINs (originally
+  // a books-era pattern) so we fall back to it only when the scraped URL is missing.
+  const imgSrc = item.imageUrl
+    || (item.asin && `https://images-na.ssl-images-amazon.com/images/P/${item.asin}.01._SX200_.jpg`);
+  if (imgSrc) {
     const img = document.createElement('img');
     img.className = 'product-thumb';
-    img.src = `https://images-na.ssl-images-amazon.com/images/P/${item.asin}.01._SX200_.jpg`;
+    img.src = imgSrc;
     img.alt = '';
     img.addEventListener('error', () => { img.style.display = 'none'; });
     card.appendChild(img);
@@ -54,8 +59,12 @@ function buildCard(item, cachedAlts) {
   card.appendChild(listEl);
   card.appendChild(errEl);
 
-  if (cachedAlts && cachedAlts.length) {
-    renderAlternatives(listEl, cachedAlts);
+  // Only honor cache entries with the bullets shape; pre-schema-change entries
+  // (when alts had a `reason` string) would render as nothing AND still hide
+  // the button, leaving the user with no alternatives and no way to fetch.
+  const validCachedAlts = cachedAlts?.filter(a => Array.isArray(a.bullets) && a.bullets.length);
+  if (validCachedAlts && validCachedAlts.length) {
+    renderAlternatives(listEl, validCachedAlts);
     btn.classList.add('hidden');
   }
 
@@ -67,9 +76,19 @@ function buildCard(item, cachedAlts) {
 function renderAlternatives(listEl, alts) {
   listEl.replaceChildren();
   for (const alt of alts) {
+    if (!Array.isArray(alt.bullets) || alt.bullets.length === 0) continue;
     const altCard = el('div', 'alt-card');
     altCard.appendChild(el('div', 'alt-name', alt.name));
-    altCard.appendChild(el('div', 'alt-reason', alt.reason));
+
+    const ul = document.createElement('ul');
+    ul.className = 'alt-reason';
+    for (const b of alt.bullets) {
+      const li = document.createElement('li');
+      li.textContent = b;
+      ul.appendChild(li);
+    }
+    altCard.appendChild(ul);
+
     const link = document.createElement('a');
     link.className = 'alt-shop';
     link.target = '_blank';

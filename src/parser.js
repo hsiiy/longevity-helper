@@ -136,6 +136,30 @@ function extractTitle(itemEl) {
   return null;
 }
 
+function extractImageUrl(itemEl) {
+  // Amazon renders a per-row product thumbnail; selectors ordered most-specific first.
+  const selectors = [
+    '.sc-product-image img',
+    'img.sc-product-image',
+    '[data-feature-id="item-image"] img',
+    'a[href*="/dp/"] img'
+  ];
+
+  for (const sel of selectors) {
+    let el;
+    try {
+      el = itemEl.querySelector(sel);
+    } catch (e) {
+      continue;
+    }
+    if (!el) continue;
+    const src = el.currentSrc || el.src || el.getAttribute('data-src') || el.getAttribute('src');
+    if (src && /^https?:/.test(src)) return src;
+  }
+
+  return null;
+}
+
 function extractAsin(itemEl) {
   // Try to parse from product link href
   const linkEl = querySelector(itemEl, '.sc-product-link', 'a[href*="/dp/"]');
@@ -210,6 +234,7 @@ function parseCartItems() {
   for (const itemEl of itemElements) {
     const title = extractTitle(itemEl);
     const asin = extractAsin(itemEl);
+    const imageUrl = extractImageUrl(itemEl);
 
     if (!title) continue; // Skip if no title extracted
 
@@ -223,6 +248,7 @@ function parseCartItems() {
       name: dedupedName,
       brand,
       asin,
+      imageUrl,
       rawTitle: dedupedRaw
     });
   }

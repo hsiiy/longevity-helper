@@ -1,5 +1,23 @@
 # Dev Log
 
+## 2026-05-09
+**Built**:
+- Product thumbnails — `src/parser.js` now extracts each cart row's actual `<img src>` via `extractImageUrl()` (selectors: `.sc-product-image img`, `img.sc-product-image`, `[data-feature-id="item-image"] img`, `a[href*="/dp/"] img`). Threaded as `imageUrl` through `content.js`'s flagged-items projection and consumed by `popup.js`. The legacy `/images/P/{ASIN}.01._SX200_.jpg` URL (books-era pattern) is kept as a fallback only when the scraped URL is missing — that pattern resolved for some grocery ASINs and 404'd for others, which was the "sometimes images don't show" symptom.
+- `/cart/smart-wagon` handling — Amazon's post-add-to-cart interstitial matched the `cart*` content-script pattern, so the pipeline ran, found no cart DOM, and clobbered prior scan results with `totalScanned: 0`. Fixed in code (not manifest) since Chrome match patterns can't cleanly distinguish `/cart` from `/cart/smart-wagon`: `runPipeline()` early-returns on smart-wagon paths, and `content-panel.js`'s `isCart` check excludes smart-wagon so the panel shows the "Go to Cart" CTA there.
+- Alternatives prompt rewrite — `buildAlternativesRequestBody()` now bakes in all six flagging rules (added sugar > 5g, seed-oil list, NOVA-4-or-> 5-additives, full preservative list with E-numbers, sodium > 600mg, refined-grain list) and instructs Gemini to be honest about residual tradeoffs when no realistic option in the category passes everything ("still has ~6g added sugar, but no seed oils"). The previous prompt only said "avoid the flagged issue" — Gemini would suggest a low-sugar cookie that still had BHT or seed oils.
+- Bullets schema — `ALTERNATIVES_SCHEMA` swapped `reason: string` → `bullets: string[]`. Cleaning step in `fetchAlternatives()` trims, strips trailing periods, caps at 3 bullets per item. `popup.js`'s `renderAlternatives()` renders `<ul class="alt-reason">` with `<li>` per bullet; `.alt-reason` CSS reformatted from a `<div>` style to a tight bulleted-list style.
+- Per-category mock alternatives — replaced single `MOCK_ALTERNATIVES` with `MOCK_ALTERNATIVES_BY_CATEGORY` covering all six flag categories (Seed oils, High added sugar, Ultra-processed, Refined grains, Artificial preservatives, High sodium). `pickMockAlternatives()` does case-insensitive `.includes()` matching on `flagCategory`. Includes one honest-tradeoff entry (Hu Kitchen cookies — "still has some sugar — eat sparingly") so the tradeoff framing is visible in MOCK_MODE.
+- Stale-cache guard in popup — pre-schema-change entries in `longevityHelperAlternatives` had `{ name, reason }` shape. After the bullets switch, the cache block in `buildCard` would run `renderAlternatives()` (which silently skipped every entry due to the `Array.isArray(alt.bullets)` guard) AND hide the "See healthier alternatives" button — net effect: no alternatives, no button. Fixed by filtering `cachedAlts` to entries with valid `bullets` before deciding to render-and-hide.
+
+**Broken / TODO**:
+- `MOCK_MODE` is currently `true` again (was flipped on at end of session for bullets-UI testing). Flip back to `false` before any real demo.
+- Alternatives flow has still never been tested end-to-end against real Gemini. The bulleted prompt is rewritten but unverified — JSON shape, bullet length, tradeoff framing all only validated against MOCK_MODE.
+- The stale-cache fix is a guard, not a wipe. If users have any other shape changes ahead, plan a one-time `chrome.storage.local.remove('longevityHelperAlternatives')` migration.
+
+**Next**:
+- Flip `MOCK_MODE` to `false` and run alternatives end-to-end against real Gemini for at least the three mock-cart categories. Verify bullets render cleanly, names are real Amazon-searchable products, and at least one tradeoff-callout case fires honestly.
+- Smoke-test product thumbnails on a few real grocery cart items to confirm the scraped `<img src>` paths are stable across Amazon's cart variants.
+
 ## 2026-05-08
 **Built**:
 - Healthier Alternatives feature — per-flag-card "See healthier alternatives" CTA. Click triggers `fetchAlternatives()` in `src/gemini.js`, renders 2–3 mock/Gemini picks with "Shop on Amazon →" search links. Results persist in `chrome.storage.local` under a separate `longevityHelperAlternatives` key (keyed by productName) so they survive popup reopens and full rescans without being clobbered by `content.js`'s wholesale rewrites of `longevityHelper`.

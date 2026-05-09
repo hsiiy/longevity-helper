@@ -158,25 +158,32 @@ const ALTERNATIVES_SCHEMA = {
   items: {
     type: 'object',
     properties: {
-      name:   { type: 'string' },
-      reason: { type: 'string' }
+      name:    { type: 'string' },
+      bullets: { type: 'array', items: { type: 'string' } }
     },
-    required: ['name', 'reason']
+    required: ['name', 'bullets']
   }
 };
 
 function buildAlternativesRequestBody(productName, flagCategory) {
-  const promptText = `You recommend healthier grocery alternatives. Given a flagged product and the issue with it, suggest 2-3 specific real products that:
-- Are likely sold on Amazon (real brand names, not generic descriptions)
-- Are in the same product category as the flagged item (e.g. cooking oil → cooking oil, granola bar → granola bar)
-- Avoid the flagged issue
+  const promptText = `You recommend healthier grocery alternatives. Suggest 2-3 specific real products sold on Amazon (real brand names, not generic descriptions) in the same product category as the flagged item (cooking oil → cooking oil, cookie → cookie, soda → soda).
+
+Each suggestion should AVOID ALL of these issues:
+1. Added sugar > 5g per serving
+2. Seed/refined vegetable oils: canola, rapeseed, soybean (soy/soya), sunflower, corn, cottonseed, safflower
+3. Ultra-processed: NOVA group 4, OR more than 5 food additives/emulsifiers
+4. Artificial preservatives: benzoic acid / sodium benzoate / potassium benzoate / calcium benzoate (E210–E213), BHA, BHT, sodium propionate, calcium propionate
+5. Sodium > 600 mg per serving
+6. Refined grains: enriched flour, bleached flour, white rice, refined flour
+
+Prefer products that pass ALL six rules. If no realistic option in this category passes every rule, pick the closest available and explicitly call out the remaining tradeoff in the bullets (e.g. "still has ~6g added sugar, but no seed oils or preservatives"). Be honest — never claim a product is perfect when it isn't.
 
 Flagged product: "${productName}"
-Issue: "${flagCategory}"
+Primary issue: "${flagCategory}"
 
 Return ONLY a JSON array of 2-3 objects, each with:
 - "name": specific product name including brand (e.g. "Primal Kitchen Avocado Oil")
-- "reason": one short sentence on why it's a better choice with respect to the issue
+- "bullets": array of 2-3 short bullets (each 6-12 words, no trailing periods). Focus on what makes it better and any remaining tradeoff. No fluff.
 
 No prose outside the JSON.`;
 
@@ -191,17 +198,142 @@ No prose outside the JSON.`;
   };
 }
 
-const MOCK_ALTERNATIVES = [
-  { name: 'Primal Kitchen Avocado Oil', reason: 'Pure avocado oil — no seed oils or refined vegetable oils.' },
-  { name: 'Chosen Foods 100% Pure Avocado Oil Spray', reason: 'Single-ingredient avocado oil, clean label.' }
-];
+// Keyed by flag category — matches the categories produced by src/flagging.js
+// and the mocks in content.js. The first key found in flagCategory wins; default
+// is the seed-oils set so we always have something to show.
+const MOCK_ALTERNATIVES_BY_CATEGORY = {
+  'Seed oils': [
+    {
+      name: 'Primal Kitchen Avocado Oil',
+      bullets: [
+        'Pure avocado oil, no seed oils',
+        'Single ingredient — clean label',
+        'High smoke point for cooking'
+      ]
+    },
+    {
+      name: 'California Olive Ranch Extra Virgin Olive Oil',
+      bullets: [
+        '100% olive oil, no canola or soybean blend',
+        'Cold-pressed, no refining solvents'
+      ]
+    },
+    {
+      name: 'Bragg Organic Extra Virgin Coconut Oil',
+      bullets: [
+        'Single-ingredient coconut oil',
+        'Stable saturated fat — no PUFA seed oils'
+      ]
+    }
+  ],
+  'High added sugar': [
+    {
+      name: 'Olipop Vintage Cola',
+      bullets: [
+        '2g added sugar per can vs ~39g in regular cola',
+        'No HFCS, no artificial sweeteners',
+        'Adds prebiotic fiber'
+      ]
+    },
+    {
+      name: 'Spindrift Sparkling Water — Lemon',
+      bullets: [
+        'Zero added sugar, just real fruit juice',
+        'No sweeteners or preservatives'
+      ]
+    },
+    {
+      name: "Hu Kitchen Dark Chocolate Cookies",
+      bullets: [
+        '~3g added sugar per cookie',
+        'No refined flour, no seed oils',
+        'Still has some sugar — eat sparingly'
+      ]
+    }
+  ],
+  'Ultra-processed': [
+    {
+      name: 'Simple Mills Almond Flour Crackers',
+      bullets: [
+        'Short ingredient list, no emulsifiers',
+        'Almond flour base — not refined wheat',
+        'NOVA group 3, not 4'
+      ]
+    },
+    {
+      name: "Mary's Gone Crackers Original",
+      bullets: [
+        'Whole grains and seeds only',
+        'No additives or artificial preservatives'
+      ]
+    }
+  ],
+  'Refined grains': [
+    {
+      name: "Bob's Red Mill Organic Steel Cut Oats",
+      bullets: [
+        'Whole-grain oats, minimally processed',
+        'No enriched or bleached flour'
+      ]
+    },
+    {
+      name: 'Lundberg Organic Brown Basmati Rice',
+      bullets: [
+        'Whole-grain brown rice, bran intact',
+        'Replaces white/refined rice 1:1'
+      ]
+    }
+  ],
+  'Artificial preservatives': [
+    {
+      name: 'Applegate Naturals Uncured Turkey Slices',
+      bullets: [
+        'No sodium benzoate or BHA/BHT',
+        'No nitrates or artificial preservatives'
+      ]
+    },
+    {
+      name: "Dave's Killer Bread 21 Whole Grains",
+      bullets: [
+        'No calcium propionate preservative',
+        'Whole grains, no refined flour'
+      ]
+    }
+  ],
+  'High sodium': [
+    {
+      name: 'Pacific Foods Low Sodium Chicken Broth',
+      bullets: [
+        '~70mg sodium per serving vs ~600+',
+        'Organic, no MSG or additives'
+      ]
+    },
+    {
+      name: 'Eden Foods No-Salt-Added Black Beans',
+      bullets: [
+        'Zero added sodium',
+        'BPA-free can, kombu for digestibility'
+      ]
+    }
+  ]
+};
+
+function pickMockAlternatives(flagCategory) {
+  const cat = flagCategory || '';
+  for (const key of Object.keys(MOCK_ALTERNATIVES_BY_CATEGORY)) {
+    if (cat.toLowerCase().includes(key.toLowerCase())) {
+      return MOCK_ALTERNATIVES_BY_CATEGORY[key];
+    }
+  }
+  return MOCK_ALTERNATIVES_BY_CATEGORY['Seed oils'];
+}
 
 async function fetchAlternatives(productName, flagCategory) {
   if (!productName) return null;
 
   if (typeof MOCK_MODE !== 'undefined' && MOCK_MODE) {
-    console.log('[Gemini] MOCK_MODE on — returning mock alternatives.');
-    return MOCK_ALTERNATIVES;
+    console.log(`[Gemini] MOCK_MODE on — returning mock alternatives for "${flagCategory}".`);
+    return pickMockAlternatives(flagCategory);
   }
 
   const body = buildAlternativesRequestBody(productName, flagCategory || '');
@@ -222,9 +354,16 @@ async function fetchAlternatives(productName, flagCategory) {
   if (!Array.isArray(raw)) return null;
 
   const cleaned = raw
-    .filter(x => x && typeof x.name === 'string' && typeof x.reason === 'string' && x.name.trim() && x.reason.trim())
-    .slice(0, 3)
-    .map(x => ({ name: x.name.trim(), reason: x.reason.trim() }));
+    .filter(x => x && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.bullets))
+    .map(x => ({
+      name: x.name.trim(),
+      bullets: x.bullets
+        .map(b => String(b).trim().replace(/\.+$/, ''))
+        .filter(Boolean)
+        .slice(0, 3)
+    }))
+    .filter(x => x.bullets.length > 0)
+    .slice(0, 3);
 
   return cleaned.length ? cleaned : null;
 }
