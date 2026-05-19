@@ -1,22 +1,29 @@
-/* Side-panel overlay styling — Phia-inspired.
-   The outer panel chrome (8px from right/top, 26px top radius, drop shadow)
-   is applied by content-panel.js on the iframe wrapper. Body fills the iframe. */
+/* Side-panel overlay — Phia-styled cart review + rubric.
+   Outer panel chrome (8px from right/top, 26px top radius, drop shadow)
+   is applied by content-panel.js on the iframe wrapper. */
 
 * { box-sizing: border-box; }
 
 html, body {
   margin: 0;
   padding: 0;
+  scrollbar-width: none;
 }
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { display: none; }
 
 body {
   width: 400px;
-  padding: 16px 0 0;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
-  line-height: 1.4;
-  color: #1A1A1A;
-  background: #F2F2F2;
+  line-height: 1.45;
+  color: #0e0e0d;
+  background: #f0efed;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -28,15 +35,13 @@ body {
   top: 8px;
   right: 8px;
   width: 400px;
+  height: calc(100vh - 16px);
   min-height: 300px;
-  max-height: 85vh;
-  height: 85vh;
   border-radius: 26px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05);
   overflow-y: auto;
   overflow-x: hidden;
-  background: #F2F2F2;
-  padding: 16px 0 0;
+  background: #f0efed;
 }
 
 /* ------ HEADER ------ */
@@ -44,16 +49,20 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px 14px;
+  padding: 16px 18px 14px;
+  position: sticky;
+  top: 0;
+  background: #f0efed;
+  z-index: 10;
 }
 
 .wordmark {
-  font-family: "Times New Roman", "Iowan Old Style", Georgia, serif;
+  font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
   font-style: italic;
   font-size: 24px;
   font-weight: 400;
-  color: #1A1A1A;
-  letter-spacing: -0.5px;
+  color: #0e0e0d;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
@@ -62,64 +71,78 @@ body {
   height: 32px;
   border-radius: 999px;
   border: none;
-  background: #DCDCDC;
-  color: #5A5A5A;
+  background: #eae8e4;
+  color: #0e0e0d;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
+  transition: background 0.12s ease;
 }
 
-.icon-btn:hover { background: #D0D0D0; }
+.icon-btn:hover { background: #ddd9d2; }
 
 /* ------ BODY / STATES ------ */
-.app-body { padding: 0 16px 20px; }
+.app-body {
+  padding: 0 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 
-.state.hidden,
-#why-section.hidden { display: none; }
+.state.hidden { display: none; }
 
-/* ------ EMPTY STATES (idle / loading / clean) ------ */
+#state-flagged:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* ------ EMPTY STATES (idle / loading / clean / not-cart) ------ */
 .empty-card {
-  background: #fff;
-  border-radius: 14px;
+  background: #ffffff;
+  border-radius: 16px;
   padding: 28px 20px;
   text-align: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 0 rgba(0,0,0,0.02);
 }
 
 .go-cart-btn {
   display: inline-block;
   margin-top: 14px;
   padding: 10px 22px;
-  background: #1A1A1A;
+  background: #0e0e0d;
   color: #fff;
   border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   font-family: inherit;
   text-decoration: none;
 }
 
-.go-cart-btn:hover { background: #333; }
+.go-cart-btn:hover { background: #2a251f; }
 
 .empty-card .headline {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   margin: 0;
-  color: #1A1A1A;
+  color: #0e0e0d;
+  letter-spacing: -0.01em;
 }
 
 .empty-card .sub {
   margin: 6px 0 0;
-  color: #8A8A8A;
+  color: #5f5f5d;
   font-size: 13px;
 }
 
 .spinner {
   width: 22px;
   height: 22px;
-  border: 2.5px solid #DCDCDC;
-  border-top-color: #1A1A1A;
+  border: 2.5px solid #eceae6;
+  border-top-color: #0e0e0d;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin: 0 auto 10px;
@@ -127,244 +150,166 @@ body {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ------ HERO CARD ------ */
+/* ------ HERO CARD (cart review) ------ */
 .hero-card {
-  background: #fff;
+  background: #ffffff;
   border-radius: 16px;
   padding: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 0 rgba(0,0,0,0.02);
 }
 
-.hero-top {
+.hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5f5f5d;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.hero-eyebrow-dot { color: #9b9b96; }
+
+.hero-headline {
+  font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #0e0e0d;
+  margin: 0;
+}
+
+/* Status pill — inline severity counts + "View rubric →" sub-pill */
+.status-pill {
+  margin-top: 16px;
+  background: #f0efed;
+  border-radius: 999px;
+  padding: 8px 10px 8px 16px;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding-bottom: 14px;
 }
 
-.hero-thumb {
-  width: 60px;
-  height: 60px;
-  border-radius: 11px;
-  background: #E8E8E8;
+.status-counts {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.hero-info { flex: 1; min-width: 0; }
-
-.overline {
-  font-size: 10.5px;
-  letter-spacing: 1.6px;
-  font-weight: 600;
-  color: #5A5A5A;
-  margin-bottom: 5px;
-  text-transform: uppercase;
-}
-
-.hero-headline {
-  font-size: 17px;
-  font-weight: 700;
-  margin: 0;
-  letter-spacing: -0.3px;
-  line-height: 1.25;
-  color: #1A1A1A;
-}
-
-.hero-status { padding-top: 0; }
-
-.status-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 14px;
-}
-
-.status-icon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-}
-
-.status-text {
   flex: 1;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #1A1A1A;
-  line-height: 1.3;
+  min-width: 0;
+  gap: 10px;
 }
 
-.accent-orange {
-  color: #E87B1F;
-  font-weight: 700;
-}
-
-.status-pill {
-  background: #E8EEFF;
-  color: #4658B5;
-  border: none;
-  border-radius: 999px;
-  padding: 7px 11px;
-  font-size: 12px;
-  font-weight: 500;
+.status-count {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  cursor: pointer;
-  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: #0e0e0d;
   white-space: nowrap;
+}
+
+.status-count-label {
+  color: #5f5f5d;
+  font-weight: 400;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
   flex-shrink: 0;
 }
 
-.status-pill:hover { background: #DCE5FF; }
+.status-dot-severe   { background: #b62a23; }
+.status-dot-high     { background: #a85a26; }
+.status-dot-moderate { background: #8a7330; }
 
-.status-pill .chev {
-  color: currentColor;
-  transition: transform 0.18s ease;
-}
-
-.hero-status:has(#why-section:not(.hidden)) .status-pill .chev {
-  transform: rotate(180deg);
-}
-
-.hero-caption {
-  margin: 0;
+.rubric-link {
+  background: #e6ecfa;
+  color: #3a5fc7;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 12px;
   font-size: 12.5px;
-  color: #6E6E6E;
-  line-height: 1.45;
-}
-
-.caption-link {
-  color: #1A1A1A;
-  font-weight: 600;
+  font-weight: 500;
+  font-family: inherit;
   cursor: pointer;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  transition: background 0.12s ease;
 }
 
-/* ------ WHY-SECTION (collapsible) ------ */
-.why-block {
-  background: #ECECEC;
-  border-radius: 10px;
-  padding: 11px 13px;
-  font-size: 12.5px;
-  color: #4A4A4A;
-  line-height: 1.45;
-  margin: 0 0 12px;
-}
+.rubric-link:hover { background: #d8e1f5; }
 
 /* ------ LIST SECTION ------ */
-.list-section {}
-
-.list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
+/* Hero card's margin-bottom (16px) + zero-padded list-section + zero-margin-top
+   list-title gives the requested 16px gap above "See what was flagged". */
+.list-section { padding: 0; }
 
 .list-title {
   font-size: 16px;
-  font-weight: 700;
-  margin: 0;
-  letter-spacing: -0.2px;
-  color: #1A1A1A;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #0e0e0d;
+  margin: 0 6px 14px;
 }
 
-.list-tools {
+/* ------ FLAG CARDS ------ */
+.flag-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 0 rgba(0,0,0,0.02);
+}
+
+.flag-card-top {
   display: flex;
   gap: 14px;
-  color: #5A5A5A;
+  align-items: flex-start;
 }
 
-.tool-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: inherit;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ------ CHIP ROW ------
-   Bleeds to the right panel edge — overflow chips scroll horizontally,
-   matching Phia's "Men Siz..." clipping behavior. */
-.chip-row {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 0 0 14px;
-  margin: 0 -16px 0 0;
-  scrollbar-width: none;
-}
-
-.chip-row::-webkit-scrollbar { display: none; }
-
-.chip {
-  background: #fff;
-  color: #1A1A1A;
-  border: 1px solid #DCDCDC;
-  border-radius: 999px;
-  padding: 9px 18px;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  font-family: inherit;
-  flex-shrink: 0;
-}
-
-/* ------ FLAG CARDS ------
-   Structure is rendered by popup.js and cannot be changed. The card is a regular
-   block with left padding reserving room for an absolute-positioned thumb (::before).
-*/
-
-.flag-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 12px 14px 12px 86px;
-  margin-bottom: 8px;
+.flag-card-media {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: #e9e8e5;
+  flex: 0 0 auto;
+  overflow: hidden;
   position: relative;
-  min-height: 84px;
-}
-
-.flag-card::before {
-  content: "";
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 60px;
-  height: 60px;
-  border-radius: 11px;
-  background-color: #E8E8E8;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'><rect x='4.5' y='5.5' width='19' height='17' rx='2.2' stroke='%23A8A8A8' stroke-width='1.4'/><circle cx='10' cy='11' r='1.6' stroke='%23A8A8A8' stroke-width='1.3'/><path d='M5 19l4.5-4.5 3.5 3.5 4.5-5L23 19' stroke='%23A8A8A8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 30px 30px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
 }
 
 .product-thumb {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 60px;
-  height: 60px;
-  border-radius: 11px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  background: #E8E8E8;
+}
+
+.flag-card-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .product-name {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.3;
-  color: #1A1A1A;
-  margin: 0 0 4px;
+  color: #0e0e0d;
+  letter-spacing: -0.01em;
+  /* padding-right reserves space for the absolute-positioned .risk-badge so
+     the title doesn't slide under it. .flag-blocks below is unconstrained
+     and extends to the card's right padding edge — aligning with the badge's
+     right edge as requested. */
+  padding-right: 80px;
+  margin: 0 0 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -372,172 +317,393 @@ body {
   -webkit-box-orient: vertical;
 }
 
-.flag-block {
-  font-size: 12.5px;
-  color: #6E6E6E;
-  margin: 0;
-  padding: 0;
+/* Absolute-positioned in the card's top-right corner; aligned to the card
+   padding (16px) so its right edge is the canonical right edge that
+   .flag-blocks now extend to as well. */
+.risk-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
   line-height: 1.4;
+  white-space: nowrap;
+}
+
+.risk-moderate { color: #8a7330; background: #efe8d3; }
+.risk-high     { color: #a85a26; background: #f4ead8; }
+.risk-severe   { color: #b62a23; background: #f6e5e2; }
+
+/* Inline flag rows: marker-highlighted category, then ". " separator, then
+   reason wrapping on the same line. Multiple flags stack vertically as
+   separate .flag-block lines. */
+.flag-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.flag-block {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
 .category-tag {
   display: inline;
-  background: none;
-  color: #2E8B3B;
-  font-weight: 500;
-  font-size: 12.5px;
-  padding: 0 0 0 15px;
-  border-radius: 0;
-  position: relative;
+  background: linear-gradient(180deg,
+              transparent 0,
+              transparent 50%,
+              #f6e5e2 50%,
+              #f6e5e2 94%,
+              transparent 94%,
+              transparent 100%);
+  border: none;
+  padding: 0 3px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #b62a23;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.category-tag::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 12px;
-  height: 12px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'><path d='M2 10c4 0 8-3 8-8 0 0-6 0-8 4-1 2 0 4 0 4z' stroke='%232E8B3B' stroke-width='1.2' stroke-linejoin='round'/><path d='M2 10c2-3 4-5 7-6' stroke='%232E8B3B' stroke-width='1.2' stroke-linecap='round'/></svg>");
-  background-repeat: no-repeat;
-  background-size: contain;
+.category-tag:hover {
+  background: linear-gradient(180deg,
+              transparent 0,
+              transparent 50%,
+              #f0d4cf 50%,
+              #f0d4cf 94%,
+              transparent 94%,
+              transparent 100%);
 }
 
 .reason {
   display: inline;
-  font-size: 12.5px;
-  color: #6E6E6E;
-  margin: 0;
-  padding: 0;
+  color: #5f5f5d;
 }
 
 .reason::before {
-  content: " · ";
-  color: #B0B0B0;
-}
-
-.source {
-  display: block;
-  font-size: 11.5px;
-  color: #B0B0B0;
-  margin: 1px 0 0;
-  padding: 0;
-}
-
-.flag-block + .flag-block {
-  margin-top: 5px;
+  content: ". ";
+  color: inherit;
 }
 
 /* ------ HEALTHIER ALTERNATIVES ------ */
 .alt-btn {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
-  margin-top: 10px;
-  padding: 8px 12px;
-  background: #E8EEFF;
-  color: #4658B5;
+  margin-top: 16px;
+  padding: 14px 0 0;
+  background: transparent;
   border: none;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 500;
+  border-top: 1px solid #eceae6;
+  color: #0e0e0d;
   font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 400;
   cursor: pointer;
+  text-align: left;
 }
 
-.alt-btn:hover { background: #DCE5FF; }
+.alt-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alt-btn-spark {
+  color: #1f7a4d;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.alt-chev {
+  color: #9b9b96;
+  transition: transform 0.18s ease;
+}
+
 .alt-btn.hidden { display: none; }
 .alt-btn:disabled { opacity: 0.6; cursor: default; }
+
+.flag-card:has(.alt-list:not(.hidden)) .alt-chev { transform: rotate(180deg); }
 
 .alt-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .alt-list:empty { margin-top: 0; }
+.alt-list.hidden { display: none; }
 
 .alt-card {
-  background: #F7F7F7;
+  background: #e8f1ea;
   border-radius: 10px;
   padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.alt-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .alt-name {
   font-size: 13px;
   font-weight: 600;
-  color: #1A1A1A;
-  line-height: 1.3;
-}
-
-.alt-reason {
-  font-size: 12.5px;
-  color: #6E6E6E;
-  line-height: 1.4;
-  margin: 4px 0 0;
-  padding-left: 18px;
-}
-
-.alt-reason li {
-  margin: 1px 0;
+  color: #0e0e0d;
+  line-height: 1.25;
 }
 
 .alt-shop {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #1A1A1A;
+  flex: 0 0 auto;
+  background: transparent;
+  color: #0e0e0d;
+  border: 1px solid #0e0e0d;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  font-family: inherit;
   text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
-.alt-shop:hover { color: #E87B1F; }
+.alt-shop:hover { background: #0e0e0d; color: #fff; }
+
+.alt-reason {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #1f7a4d;
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.alt-reason-spark {
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 1.3;
+}
 
 .alt-error {
   font-size: 12.5px;
-  color: #B0526B;
+  color: #b62a23;
   margin-top: 6px;
 }
 
 .alt-error.hidden { display: none; }
 
-/* ------ RESCAN CTA ------ */
-.rescan-row {
+/* ------ FOOTER (Re-analyze) ------
+   Sticky to the bottom of the scrolling ancestor — counterpart to .back-link's
+   top-stick. Panel bg covers the bottom edge of any flag-card scrolling under it. */
+.panel-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: #f0efed;
+
+  margin-top: auto;
+  padding: 16px 16px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #ECECEC;
 }
 
-.rescan-stamp {
-  font-size: 12px;
-  color: #8A8A8A;
+.rescan-link {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: #5f5f5d;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
+.rescan-link:hover { color: #0e0e0d; }
+
+/* Re-analyze button (clean state — keeps the dark-pill treatment) */
 .rescan-btn {
-  background: #1A1A1A;
+  background: #0e0e0d;
   color: #fff;
   border: none;
   border-radius: 999px;
-  padding: 8px 16px;
+  padding: 9px 18px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.rescan-btn:hover { background: #333; }
+.rescan-btn:hover { background: #2a251f; }
 
-.rescan-btn-clean {
-  margin-top: 16px;
-}
+.rescan-btn-clean { margin-top: 16px; }
 
 .rescan-stamp-clean {
   margin: 8px 0 0;
   font-size: 12px;
-  color: #8A8A8A;
+  color: #9b9b96;
+}
+
+/* ------ RUBRIC VIEW ------ */
+/* Sticky just below the .app-header (header = 16+32+14 = 62px tall).
+   width:100% inside .app-body's 14px padding covers all scrolling cards
+   (also 14px-indented), so the panel bg shows through cleanly. */
+.back-link {
+  position: sticky;
+  top: 62px;
+  z-index: 5;
+  background: #f0efed;
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  color: #5f5f5d;
+  padding: 6px 6px 12px;
+}
+
+.back-link:hover { color: #0e0e0d; }
+
+.rubric-hero {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 0 rgba(0,0,0,0.02);
+}
+
+.rubric-headline {
+  font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #0e0e0d;
+  margin: 8px 0 0;
+}
+
+.rubric-lede {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5f5f5d;
+}
+
+.rubric-rules {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 0 rgba(0,0,0,0.02);
+}
+
+.rule-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #eceae6;
+}
+
+.rule-row:last-child { border-bottom: none; }
+
+.rule-row.anchored {
+  background: #f6e5e2;
+}
+
+.rule-row.anchored::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #b62a23;
+}
+
+.rule-numeral {
+  font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #9b9b96;
+}
+
+.rule-row.anchored .rule-numeral { color: #b62a23; }
+
+.rule-body { min-width: 0; }
+
+.rule-title {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: #0e0e0d;
+  margin: 0;
+}
+
+.rule-why {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5f5f5d;
+}
+
+/* Block layout so a long value (e.g. rule 06 "Enriched/white flour…") wraps
+   beneath the label as inline text instead of fighting the label for a single
+   inline-flex line, which used to break "FLAGS WHEN" mid-word. */
+.rule-threshold {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rule-threshold-label {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9b9b96;
+  font-weight: 500;
+  white-space: nowrap;
+  margin-right: 7px;
+}
+
+.rule-threshold-value {
+  color: #0e0e0d;
+  font-weight: 500;
+}
+
+.rubric-disclaimer {
+  padding: 12px 14px 4px;
+  font-size: 11.5px;
+  color: #9b9b96;
+  line-height: 1.55;
+  font-style: italic;
+  margin: 0;
 }

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!-- DEV-ONLY preview. Hardcoded mock of the rubric subpage for screenshot
+     iteration. Mirrors the DOM that popup.js renders against the current
+     popup.css. Not loaded by the extension. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    html, body {
+      width: auto;
+      padding: 0;
+      background: #DCDCDC;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div class="lh-panel-standalone">
+    <header class="app-header">
+      <span class="wordmark">blueprint</span>
+      <button class="icon-btn icon-btn-close" aria-label="Close">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="app-body">
+      <div class="state">
+        <button class="back-link" type="button">
+          <svg width="9" height="11" viewBox="0 0 9 11" fill="none" aria-hidden="true">
+            <path d="M7 1.5L2.5 5.5L7 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to cart
+        </button>
+
+        <section class="rubric-hero">
+          <div class="hero-eyebrow">
+            <span>THE RUBRIC · 6 RULES</span>
+          </div>
+          <h1 class="rubric-headline">What Blueprint checks against.</h1>
+          <p class="rubric-lede">Six rules drawn from the Attia–Johnson–Longo consensus. An item is flagged when it trips any one of them.</p>
+        </section>
+
+        <section class="rubric-rules">
+          <div class="rule-row">
+            <div class="rule-numeral">01</div>
+            <div class="rule-body">
+              <div class="rule-title">Added sugar</div>
+              <div class="rule-why">Drives insulin resistance and accelerates glycation.</div>
+              <div class="rule-threshold">
+                <span class="rule-threshold-label">Flags when</span>
+                <span class="rule-threshold-value">&gt; 5g per serving</span>
+              </div>
+            </div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-numeral">02</div>
+            <div class="rule-body">
+              <div class="rule-title">Seed &amp; vegetable oils</div>
+              <div class="rule-why">High omega-6 load promotes systemic inflammation.</div>
+              <div class="rule-threshold">
+                <span class="rule-threshold-label">Flags when</span>
+                <span class="rule-threshold-value">Any amount in ingredients</span>
+              </div>
+            </div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-numeral">03</div>
+            <div class="rule-body">
+              <div class="rule-title">Ultra-processed</div>
+              <div class="rule-why">Disrupts gut microbiome; linked with earlier all-cause mortality.</div>
+              <div class="rule-threshold">
+                <span class="rule-threshold-label">Flags when</span>
+                <span class="rule-threshold-value">NOVA group 4 or &gt; 5 additives</span>
+              </div>
+            </div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-numeral">04</div>
+            <div class="rule-body">
+              <div class="rule-title">Artificial preservatives</div>
+              <div class="rule-why">Linked to gut dysbiosis and immune disruption.</div>
+              <div class="rule-threshold">
+                <span class="rule-threshold-label">Flags when</span>
+                <span class="rule-threshold-value">Any amount in ingredients</span>
+              </div>
+            </div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-numeral">05</div>
+            <div class="rule-body">
+              <div class="rule-title">High sodium</div>
+              <div class="rule-why">Raises blood pressure; kidneys carry the burden over decades.</div>
+              <div class="rule-threshold">
+                <span class="rule-threshold-label">Flags when</span>
+                <span class="rule-threshold-value">&gt; 600mg per serving</span>
+              </div>
+            </div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-numeral">06</div>
+            <div class="rule-body">
+              <div class="rule-title">Refined grains</div>
+              <div class="rule-why">Rapid glucose spike with near-zero fiber or micronutrients.</div>
+              <div class="rule-threshold">
+                <span class="rule-threshold-label">Flags when</span>
+                <span class="rule-threshold-value">Enriched/white flour as primary ingredient</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <p class="rubric-disclaimer">Thresholds are population-level. Individual tolerance varies — not medical advice.</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

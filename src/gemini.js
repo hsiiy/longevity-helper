@@ -158,10 +158,10 @@ const ALTERNATIVES_SCHEMA = {
   items: {
     type: 'object',
     properties: {
-      name:    { type: 'string' },
-      bullets: { type: 'array', items: { type: 'string' } }
+      name:   { type: 'string' },
+      bullet: { type: 'string' }
     },
-    required: ['name', 'bullets']
+    required: ['name', 'bullet']
   }
 };
 
@@ -176,14 +176,14 @@ Each suggestion should AVOID ALL of these issues:
 5. Sodium > 600 mg per serving
 6. Refined grains: enriched flour, bleached flour, white rice, refined flour
 
-Prefer products that pass ALL six rules. If no realistic option in this category passes every rule, pick the closest available and explicitly call out the remaining tradeoff in the bullets (e.g. "still has ~6g added sugar, but no seed oils or preservatives"). Be honest — never claim a product is perfect when it isn't.
+Prefer products that pass ALL six rules. If no realistic option in this category passes every rule, pick the closest available and explicitly call out the remaining tradeoff (e.g. "still has ~6g added sugar, but no seed oils"). Be honest — never claim a product is perfect when it isn't.
 
 Flagged product: "${productName}"
 Primary issue: "${flagCategory}"
 
 Return ONLY a JSON array of 2-3 objects, each with:
 - "name": specific product name including brand (e.g. "Primal Kitchen Avocado Oil")
-- "bullets": array of 2-3 short bullets (each 6-12 words, no trailing periods). Focus on what makes it better and any remaining tradeoff. No fluff.
+- "bullet": ONE short sentence (6-14 words, no trailing period) capturing the single most important reason this is healthier than the flagged item. No fluff.
 
 No prose outside the JSON.`;
 
@@ -203,118 +203,30 @@ No prose outside the JSON.`;
 // is the seed-oils set so we always have something to show.
 const MOCK_ALTERNATIVES_BY_CATEGORY = {
   'Seed oils': [
-    {
-      name: 'Primal Kitchen Avocado Oil',
-      bullets: [
-        'Pure avocado oil, no seed oils',
-        'Single ingredient — clean label',
-        'High smoke point for cooking'
-      ]
-    },
-    {
-      name: 'California Olive Ranch Extra Virgin Olive Oil',
-      bullets: [
-        '100% olive oil, no canola or soybean blend',
-        'Cold-pressed, no refining solvents'
-      ]
-    },
-    {
-      name: 'Bragg Organic Extra Virgin Coconut Oil',
-      bullets: [
-        'Single-ingredient coconut oil',
-        'Stable saturated fat — no PUFA seed oils'
-      ]
-    }
+    { name: 'Primal Kitchen Avocado Oil',                    bullet: 'Pure avocado oil, no seed oils' },
+    { name: 'California Olive Ranch Extra Virgin Olive Oil', bullet: '100% olive oil, no canola or soybean blend' },
+    { name: 'Bragg Organic Extra Virgin Coconut Oil',        bullet: 'Single-ingredient coconut oil, no PUFA seed oils' }
   ],
   'High added sugar': [
-    {
-      name: 'Olipop Vintage Cola',
-      bullets: [
-        '2g added sugar per can vs ~39g in regular cola',
-        'No HFCS, no artificial sweeteners',
-        'Adds prebiotic fiber'
-      ]
-    },
-    {
-      name: 'Spindrift Sparkling Water — Lemon',
-      bullets: [
-        'Zero added sugar, just real fruit juice',
-        'No sweeteners or preservatives'
-      ]
-    },
-    {
-      name: "Hu Kitchen Dark Chocolate Cookies",
-      bullets: [
-        '~3g added sugar per cookie',
-        'No refined flour, no seed oils',
-        'Still has some sugar — eat sparingly'
-      ]
-    }
+    { name: 'Olipop Vintage Cola',              bullet: '2g added sugar per can vs ~39g in regular cola' },
+    { name: 'Spindrift Sparkling Water — Lemon', bullet: 'Zero added sugar, just real fruit juice' },
+    { name: 'Hu Kitchen Dark Chocolate Cookies', bullet: '~3g added sugar — still some, eat sparingly' }
   ],
   'Ultra-processed': [
-    {
-      name: 'Simple Mills Almond Flour Crackers',
-      bullets: [
-        'Short ingredient list, no emulsifiers',
-        'Almond flour base — not refined wheat',
-        'NOVA group 3, not 4'
-      ]
-    },
-    {
-      name: "Mary's Gone Crackers Original",
-      bullets: [
-        'Whole grains and seeds only',
-        'No additives or artificial preservatives'
-      ]
-    }
+    { name: 'Simple Mills Almond Flour Crackers', bullet: 'Short ingredient list, almond flour base, NOVA group 3' },
+    { name: "Mary's Gone Crackers Original",     bullet: 'Whole grains and seeds only, no additives' }
   ],
   'Refined grains': [
-    {
-      name: "Bob's Red Mill Organic Steel Cut Oats",
-      bullets: [
-        'Whole-grain oats, minimally processed',
-        'No enriched or bleached flour'
-      ]
-    },
-    {
-      name: 'Lundberg Organic Brown Basmati Rice',
-      bullets: [
-        'Whole-grain brown rice, bran intact',
-        'Replaces white/refined rice 1:1'
-      ]
-    }
+    { name: "Bob's Red Mill Organic Steel Cut Oats", bullet: 'Whole-grain oats, minimally processed' },
+    { name: 'Lundberg Organic Brown Basmati Rice',   bullet: 'Whole-grain brown rice replaces white 1:1' }
   ],
   'Artificial preservatives': [
-    {
-      name: 'Applegate Naturals Uncured Turkey Slices',
-      bullets: [
-        'No sodium benzoate or BHA/BHT',
-        'No nitrates or artificial preservatives'
-      ]
-    },
-    {
-      name: "Dave's Killer Bread 21 Whole Grains",
-      bullets: [
-        'No calcium propionate preservative',
-        'Whole grains, no refined flour'
-      ]
-    }
+    { name: 'Applegate Naturals Uncured Turkey Slices', bullet: 'No sodium benzoate, BHA/BHT, or nitrates' },
+    { name: "Dave's Killer Bread 21 Whole Grains",       bullet: 'No calcium propionate, whole grains only' }
   ],
   'High sodium': [
-    {
-      name: 'Pacific Foods Low Sodium Chicken Broth',
-      bullets: [
-        '~70mg sodium per serving vs ~600+',
-        'Organic, no MSG or additives'
-      ]
-    },
-    {
-      name: 'Eden Foods No-Salt-Added Black Beans',
-      bullets: [
-        'Zero added sodium',
-        'BPA-free can, kombu for digestibility'
-      ]
-    }
+    { name: 'Pacific Foods Low Sodium Chicken Broth', bullet: '~70mg sodium per serving vs ~600+' },
+    { name: 'Eden Foods No-Salt-Added Black Beans',   bullet: 'Zero added sodium, BPA-free can' }
   ]
 };
 
@@ -354,15 +266,11 @@ async function fetchAlternatives(productName, flagCategory) {
   if (!Array.isArray(raw)) return null;
 
   const cleaned = raw
-    .filter(x => x && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.bullets))
+    .filter(x => x && typeof x.name === 'string' && x.name.trim() && typeof x.bullet === 'string' && x.bullet.trim())
     .map(x => ({
       name: x.name.trim(),
-      bullets: x.bullets
-        .map(b => String(b).trim().replace(/\.+$/, ''))
-        .filter(Boolean)
-        .slice(0, 3)
+      bullet: x.bullet.trim().replace(/\.+$/, '')
     }))
-    .filter(x => x.bullets.length > 0)
     .slice(0, 3);
 
   return cleaned.length ? cleaned : null;

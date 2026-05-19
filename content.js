@@ -27,6 +27,8 @@ const MOCK_FLAGGED_ITEMS = [
   {
     productName: 'Wesson Vegetable Oil, Pure 100% Natural, 1 Gallon',
     asin: 'B000H7HKK6',
+    imageUrl: 'https://m.media-amazon.com/images/I/41Vih16agkL.jpg',
+    riskLevel: 'Moderate',
     flags: [{
       category: 'Seed oils',
       reason: 'Contains soybean and canola oil — refined seed oils linked to omega-6 imbalance.',
@@ -36,6 +38,8 @@ const MOCK_FLAGGED_ITEMS = [
   {
     productName: 'Coca-Cola Soda Soft Drink, 12 fl oz, 12 Pack',
     asin: 'B00DTLU0NA',
+    imageUrl: 'https://images.thdstatic.com/productImages/8733f709-d4f4-42a2-86ce-5402734eb348/svn/coca-cola-soda-flavors-049000028904-64_600.jpg',
+    riskLevel: 'High',
     flags: [{
       category: 'High added sugar',
       reason: 'Contains 39g of added sugar per serving (threshold: 5g)',
@@ -45,6 +49,8 @@ const MOCK_FLAGGED_ITEMS = [
   {
     productName: 'Oreo Chocolate Sandwich Cookies, Family Size, 19.1 oz',
     asin: 'B00ANFTNPM',
+    imageUrl: 'https://i5.walmartimages.com/seo/Oreo-Chocolate-Sandwich-Cookies-Baked-Family-Size-19-1-oz-Shelf-Stable-Plastic-Tray_5d334038-4505-4d3f-b0db-3dad6648dee5.5028b5c1d0c550ff8447a523c102d530.jpeg',
+    riskLevel: 'Severe',
     flags: [
       {
         category: 'High added sugar',
@@ -148,7 +154,13 @@ async function runPipeline() {
 
     const flaggedItems = enriched
       .filter(e => e.flags.length > 0)
-      .map(e => ({ productName: e.item.name, asin: e.item.asin, imageUrl: e.item.imageUrl, flags: e.flags }));
+      .map(e => ({
+        productName: e.item.name,
+        asin: e.item.asin,
+        imageUrl: e.item.imageUrl,
+        flags: e.flags,
+        riskLevel: computeRiskLevel(e.flags, e.data)
+      }));
 
     await chrome.storage.local.set({
       longevityHelper: {

@@ -1,5 +1,16 @@
 # Dev Log
 
+## 2026-05-12
+**Built**:
+- Re-analyze CTA bottom-spacing fix — the "Re-analyze cart" footer was visibly inconsistent: ~29px gap when content was short, ~24px when scrollable. Root cause was twofold. (1) `.rescan-link` inherited `line-height: 1.45` from body, so its flex box had ~5px of phantom space below the visual icon/text glyphs, inflating the apparent gap above the footer's 24px padding-bottom. (2) `.panel-footer` is `position: sticky; bottom: 0`, which only pins to viewport bottom when content overflows — when content was shorter than the iframe, the footer sat at the end of the (short) body flow and the iframe's `#f0efed` background filled the space below it, making the gap look bigger.
+- Fix in `popup/popup.css`: `.rescan-link` now has `line-height: 1` so its box hugs the 18px icon; `body` gets `min-height: 100vh` + `display: flex; flex-direction: column` so body always fills the iframe; `.app-body` becomes `flex: 1` flex-column; `#state-flagged:not(.hidden)` becomes `flex: 1` flex-column; `.panel-footer` gets `margin-top: auto` to anchor at the bottom in both short and scrollable layouts. Sticky positioning kept so the footer stays visible while mid-scroll.
+
+**Broken / TODO**:
+- Other states (`#state-clean`, `#state-idle`, `#state-loading`, `#state-not-cart`, `#state-rubric`) were not given the same flex-grow treatment — they still render at content height with iframe background below. Not currently a visible problem because those states have no footer, but if a footer or bottom-anchored element is added to any of them later, the same fix pattern (`:not(.hidden) { display: flex; flex-direction: column; flex: 1 }`) will need to be applied per state.
+
+**Next**:
+- None blocking. Resume the 2026-05-09 list: flip `MOCK_MODE` to `false` and validate the alternatives flow end-to-end against real Gemini.
+
 ## 2026-05-09
 **Built**:
 - Product thumbnails — `src/parser.js` now extracts each cart row's actual `<img src>` via `extractImageUrl()` (selectors: `.sc-product-image img`, `img.sc-product-image`, `[data-feature-id="item-image"] img`, `a[href*="/dp/"] img`). Threaded as `imageUrl` through `content.js`'s flagged-items projection and consumed by `popup.js`. The legacy `/images/P/{ASIN}.01._SX200_.jpg` URL (books-era pattern) is kept as a fallback only when the scraped URL is missing — that pattern resolved for some grocery ASINs and 404'd for others, which was the "sometimes images don't show" symptom.

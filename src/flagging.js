@@ -168,3 +168,30 @@ function checkFlags(productData) {
     .filter(Boolean)
     .map(flag => ({ ...flag, dataSource: productData.source }));
 }
+
+// Risk level for the popup's per-item badge. Base bucket from flag count
+// (1 → Moderate, 2–3 → High, 4+ → Severe), bumped one level when a "major
+// overshoot" signal is present (sugar ≥3× threshold, sodium ≥2× threshold,
+// or NOVA 4). Reads raw ProductData rather than parsing flag.reason strings so
+// the buckets stay decoupled from human-display phrasing.
+function computeRiskLevel(flags, data) {
+  const count = flags?.length || 0;
+  if (count === 0) return null;
+
+  let level = count >= 4 ? 'Severe' : count >= 2 ? 'High' : 'Moderate';
+
+  const sugar = data?.nutriments?.addedSugarPerServing;
+  const sodium = data?.nutriments?.sodiumPerServing;
+  const nova = data?.novaGroup;
+  const majorOvershoot =
+    (typeof sugar === 'number' && sugar >= 15) ||
+    (typeof sodium === 'number' && sodium >= 1200) ||
+    nova === 4;
+
+  if (majorOvershoot) {
+    if (level === 'Moderate') level = 'High';
+    else if (level === 'High') level = 'Severe';
+  }
+
+  return level;
+}
