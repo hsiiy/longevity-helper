@@ -41,7 +41,7 @@
     }
   },
   "web_accessible_resources": [{
-    "resources": ["popup/popup.html", "popup/popup.css"],
+    "resources": ["popup/popup.html", "popup/popup.css", "onboarding/Onboarding.html"],
     "matches": ["https://www.amazon.com/*"]
   }]
 }

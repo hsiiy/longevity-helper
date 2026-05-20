@@ -30,9 +30,12 @@ async function ensureOFFUserAgentRule() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
   console.log('[Longevity Helper] background ready');
   ensureOFFUserAgentRule();
+  if (details.reason === 'install') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('onboarding/Onboarding.html') });
+  }
 });
 
 chrome.runtime.onStartup.addListener(() => {
