@@ -29,14 +29,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Content scripts are loaded by `manifest.json` in this fixed order on `amazon.com/cart*`:
 
 ```
-src/parser.js → src/off-api.js → src/gemini.js → src/flagging.js → config.js → content.js → content-panel.js
+src/parser.js → src/gemini.js → src/flagging.js → config.js → content.js → content-panel.js
 ```
 
-There are **no ES modules** — each file exposes its public functions as globals. `content.js` is the orchestrator that calls `parseCartItems()`, `fetchAllProductData()`, `inferProductData()`, and `checkFlags()` which are all defined in earlier scripts.
+There are **no ES modules** — each file exposes its public functions as globals. `content.js` is the orchestrator that calls `parseCartItems()`, `inferProductData()`, and `checkFlags()` which are all defined in earlier scripts.
 
 ### API fetch proxy (critical)
 
-Content scripts running on `amazon.com` origin get CORS-blocked by Open Food Facts and hit Gemini without the right headers. **All external fetches go through `background.js`** via:
+Content scripts running on `amazon.com` origin hit Gemini without the right CORS / headers when called directly from the page context. **All external fetches go through `background.js`** via:
 
 ```js
 chrome.runtime.sendMessage({ type: 'fetchJSON', url, method?, body? })
@@ -64,22 +64,22 @@ Amazon updates the cart via AJAX without a page reload, so the initial content s
 
 ### Normalized ProductData shape
 
-Both `src/off-api.js` and `src/gemini.js` normalize their output to the same shape so `src/flagging.js` is source-agnostic:
+`src/gemini.js` normalizes its output to a fixed shape that `src/flagging.js` consumes. The `source` field is a union to leave room for additional data providers in the future:
 
 ```js
 {
   matchedName, barcode, brand,
   ingredientsText,          // string or null
   nutriments: { addedSugarPerServing, sodiumPerServing },  // numbers in g / mg
-  additivesTags,            // string[] — OFF uses E-number tags; Gemini uses name strings
+  additivesTags,            // string[] — name strings from Gemini
   novaGroup,                // 1–4 or null
-  source: 'open_food_facts' | 'gemini_flash'
+  source: 'gemini_flash'    // union retained for future providers
 }
 ```
 
-### OFF rate limiting
+### Pipeline timing
 
-`fetchAllProductData()` queries OFF **sequentially with a 7-second delay** between items. OFF enforces ~10 req/min; bursting triggers 503s. A 10-item cart takes ~70 seconds to fully scan. The background service worker also sets a custom `User-Agent` header via a `declarativeNetRequest` dynamic rule (rule ID 1) — OFF 503s the default Chrome UA.
+`content.js` calls `inferProductData()` for every cart item in parallel via `Promise.all`. Each Gemini call is ~1–2s; a 10-item cart completes in ~5–15s total wall clock.
 
 ### Gemini model
 

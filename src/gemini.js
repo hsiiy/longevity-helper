@@ -1,6 +1,6 @@
-// Gemini Flash fallback. Triggered when OFF returns null for a cart item.
+// Gemini Flash data source — called once per cart item by content.js.
 // Infers ingredients + nutrition from product name + brand, returns ProductData
-// in the SAME shape as off-api.js so flagging logic is source-agnostic.
+// in the shape consumed by src/flagging.js.
 // API key read from CONFIG.GEMINI_API_KEY (config.js, gitignored). Never hardcoded.
 
 const GEMINI_MODEL = 'gemini-3.1-flash-lite-preview';

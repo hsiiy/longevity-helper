@@ -4,7 +4,7 @@
 function logResult(i, item, data, flags) {
   console.log(`  ${i}. ${item.name}`);
   if (!data) {
-    console.log('     → no data (non-food or all sources failed)');
+    console.log('     → no data (non-food or Gemini failed)');
     return;
   }
   console.log(`     → source: ${data.source}`);
@@ -133,20 +133,13 @@ async function runPipeline() {
       return;
     }
 
-    console.log('[Longevity Helper] Querying Open Food Facts...');
-    const offResults = await fetchAllProductData(items);
-
-    console.log('[Longevity Helper] Running Gemini fallback for OFF misses...');
-    const enriched = [];
-    for (let i = 0; i < items.length; i++) {
-      let data = offResults[i];
-      if (!data) data = await inferProductData(items[i]);
-      enriched.push({
-        item: items[i],
-        data,
-        flags: checkFlags(data)
-      });
-    }
+    console.log(`[Longevity Helper] Querying Gemini for ${items.length} item(s) in parallel...`);
+    const allData = await Promise.all(items.map(item => inferProductData(item)));
+    const enriched = items.map((item, i) => ({
+      item,
+      data: allData[i],
+      flags: checkFlags(allData[i])
+    }));
 
     const totalFlags = enriched.reduce((sum, e) => sum + e.flags.length, 0);
     console.log(`[Longevity Helper] Final results: ${totalFlags} total flag(s) across ${items.length} item(s).`);
