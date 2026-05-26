@@ -1,5 +1,21 @@
 # Dev Log
 
+## 2026-05-26
+**Built**:
+- Floating Phia-style handle on Amazon cart pages — pill chip in Blueprint blue (`#137CBD`) with a white italic Newsreader "b" button on the left and a `⠿` drag grip on the right. Default position is the right edge at `innerHeight / 3`. Click "b" opens the panel and calls `runPipeline()` directly (same isolated world as `content.js`, so the function is a global — no `chrome.runtime.sendMessage` round-trip needed). Drag is wired on the grip only via pointer events with a 3px deadzone so a click on the grip doesn't write spurious storage; position clamps to the viewport and persists to `chrome.storage.local` under `lhHandlePosition` as `{ left, top }`. Handle hides while the panel is open (overlap with the 400px panel would put it behind anyway) and re-shows on close. All implemented in `content-panel.js`; no manifest/CSS file changes.
+- Handle gating mirrors the existing panel rule — extracted the cart-path check into `isCartPath()` and reused it in `showPanel()` and `createHandle()` so smart-wagon and non-cart paths get neither. content-panel.js still loads on all amazon.com pages (per the existing manifest split for non-cart "Go to Cart" CTA support), but the handle itself only injects when `isCartPath()` is true.
+- `MOCK_MODE` flipped back to `true` in `config.js` for UI iteration on the handle. The 2026-05-19 "Next" item (real-cart smoke test with `MOCK_MODE=false`) is now blocked behind flipping it back.
+
+**Broken / TODO**:
+- `MOCK_MODE = true` in `config.js` — flip back before any demo or before validating the alternatives flow end-to-end. This is the same recurring TODO that's been carrying since 2026-05-08.
+- Handle has no touch/tablet drag support — only pointer events from a real mouse will move it. Not a blocker for the demo (desktop Chrome), but worth noting if mobile ever becomes a target.
+- No `window.resize` listener — if the viewport shrinks below a saved position, the handle stays put until the next drag (the clamp only fires inside `onPointerMove`). Edge case; defer until someone hits it.
+- The 2026-05-19 carry-overs are all still open: alternatives flow untested against real Gemini, three untracked files (`.DS_Store`, `*.docx`, `onboarding/.DS_Store`) cluttering `git status`, `ProductData.source` is still a union of one.
+
+**Next**:
+- Flip `MOCK_MODE` back to `false` and finally run the real-cart smoke test: handle appears on cart load, click "b" triggers the parallel Gemini pipeline, panel opens with the loading state, results render in 5-15s. Also drag the handle to a non-default spot, reload the cart page, and confirm position survives.
+- Add `.DS_Store`, `*.docx`, `onboarding/.DS_Store` to `.gitignore` — this has been on the list for a week now.
+
 ## 2026-05-19
 **Built**:
 - Onboarding flow — two-card "Blueprint" overview shown once on first install. Card 1 introduces the product ("Shop smarter. Live longer."), Card 2 ("Distilled from three minds.") names the three protocol sources (Attia, Johnson, Longo) with clickable links to each author's reference page and a "Go to Amazon cart" CTA. Built from a high-fidelity HTML mock + README handed off in chat: Newsreader italic 76px editorial headlines, IBM Plex Sans 17px body, IBM Plex Mono 10.5px uppercase eyebrows/meta, all on `#f0efed` page bg with `#ffffff` cards (20px radius, 60px×56px col padding, slide+fade transition between cards with the pre-paint trick). Dropped the unused leftover CSS the README flagged (`.hero-tag`, `.model`, `.checklist`, `.steps`, `.sources-foot`, `.cta-aside`, `.brand .mark`, `.skip`, `.eyebrow`). Added `:focus-visible` rings the README requested but the mock omitted, plus ArrowLeft/ArrowRight on the dot row.
